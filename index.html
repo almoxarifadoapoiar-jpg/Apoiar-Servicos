@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Apoiar Serviços</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FD4A29">
+  <meta name="description" content="Controle de EPIs, estoque, celulares e chips da Apoiar Serviços">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Apoiar">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
+    #sistema { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+    #espera { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: #fff; color: #111; text-align: center; padding: 24px; box-sizing: border-box; z-index: 2; }
+    #espera img { width: 96px; height: 96px; border-radius: 22px; }
+    #espera h1 { margin: 0; font-size: 20px; }
+    #espera p { margin: 0; color: #555; font-size: 15px; max-width: 340px; line-height: 1.4; }
+    .roda { width: 34px; height: 34px; border: 4px solid #FFD9D1; border-top-color: #FD4A29; border-radius: 50%; animation: gira 0.9s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    #ajuda { display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
+    #ajuda button { border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .prim { background: #FD4A29; color: #fff; }
+    .sec { background: #EEE; color: #111; }
+    .escondido { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="espera">
+    <img src="icon-192.png" alt="">
+    <h1>Apoiar Serviços</h1>
+    <div class="roda" id="roda"></div>
+    <p id="msg">Abrindo o sistema…</p>
+    <div id="ajuda">
+      <button class="prim" id="entrar">Entrar com a conta Google</button>
+      <button class="sec" id="denovo">Tentar de novo</button>
+    </div>
+  </div>
+  <iframe id="sistema" title="Sistema Apoiar" allow="clipboard-write"></iframe>
+
+  <script>
+    // Link do sistema (Apps Script > Implantar > Gerenciar implantações > App da Web).
+    var SISTEMA = 'https://script.google.com/macros/s/AKfycbwuLDu5d35n4ES4L_nzGhVJy8sV1D7947HXf8W5RuwayfDGGVNIaNmeXztYG6_KozNT/exec';
+
+    var frame = document.getElementById('sistema');
+    var espera = document.getElementById('espera');
+    var pronto = false, timer = null;
+
+    function abrir() {
+      pronto = false;
+      espera.classList.remove('escondido');
+      document.getElementById('roda').style.display = 'block';
+      document.getElementById('ajuda').style.display = 'none';
+      document.getElementById('msg').textContent = navigator.onLine === false ? 'Sem internet. Conecte e tente de novo.' : 'Abrindo o sistema…';
+      frame.src = SISTEMA;
+      clearTimeout(timer);
+      // Se o sistema não avisar que abriu em 20 segundos, mostra as opções de ajuda.
+      timer = setTimeout(function () {
+        if (pronto) return;
+        document.getElementById('roda').style.display = 'none';
+        document.getElementById('msg').textContent = 'O sistema não abriu. Se for a primeira vez neste aparelho, entre com a conta Google e depois toque em "Tentar de novo".';
+        document.getElementById('ajuda').style.display = 'flex';
+      }, 20000);
+    }
+
+    // O sistema avisa quando terminou de carregar.
+    window.addEventListener('message', function (ev) {
+      if (ev.data && ev.data.apoiar === 'pronto') {
+        pronto = true; clearTimeout(timer);
+        espera.classList.add('escondido');
+      }
+    });
+
+    document.getElementById('entrar').onclick = function () { window.open(SISTEMA, '_blank'); };
+    document.getElementById('denovo').onclick = abrir;
+    window.addEventListener('online', function () { if (!pronto) abrir(); });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+    abrir();
+  </script>
+</body>
+</html>
