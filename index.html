@@ -9,33 +9,45 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="preconnect" href="https://script.googleusercontent.com">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Apoiar">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <style>
-    html, body { margin: 0; height: 100%; background: #fff; font-family: Arial, Helvetica, sans-serif; overflow: hidden; }
-    #sistema { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
-    #espera { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-      background: #fff; color: #111; text-align: center; padding: 24px; box-sizing: border-box; z-index: 2; }
-    #espera img { width: 96px; height: 96px; border-radius: 22px; }
-    #espera h1 { margin: 0; font-size: 20px; }
-    #espera p { margin: 0; color: #555; font-size: 15px; max-width: 340px; line-height: 1.4; }
-    .roda { width: 34px; height: 34px; border: 4px solid #FFD9D1; border-top-color: #FD4A29; border-radius: 50%; animation: gira 0.9s linear infinite; }
-    @keyframes gira { to { transform: rotate(360deg); } }
-    #ajuda { display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; }
-    #ajuda button { border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .prim { background: #FD4A29; color: #fff; }
-    .sec { background: #EEE; color: #111; }
-    .escondido { display: none !important; }
+    html, body { margin: 0; height: 100%; background: #F4F5F7; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; overflow: hidden; }
+    #sistema { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #F4F5F7; }
+    #espera { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      padding: 24px; box-sizing: border-box; text-align: center; color: #fff;
+      background: radial-gradient(120% 80% at 100% 0%, #FF8A5C 0%, rgba(255,138,92,0) 55%), linear-gradient(160deg, #FD4A29 0%, #D8361A 60%, #A9250F 100%);
+      transition: opacity .45s ease, transform .45s ease; }
+    #espera.saindo { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .logo { width: 104px; height: 104px; border-radius: 30px; background: #fff; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,.25); animation: surge .7s cubic-bezier(.2,.9,.25,1.25) both; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    h1 { margin: 6px 0 0; font-size: 24px; letter-spacing: -.01em; animation: sobe .6s .15s cubic-bezier(.2,.8,.2,1) both; }
+    .sub { margin: 0; font-size: 14px; opacity: .9; animation: sobe .6s .25s cubic-bezier(.2,.8,.2,1) both; }
+    .barra-progresso { width: 160px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.28); overflow: hidden; margin-top: 14px; animation: sobe .6s .35s both; }
+    .barra-progresso i { display: block; width: 40%; height: 100%; border-radius: 4px; background: #fff; animation: corre 1.1s ease-in-out infinite; }
+    #msg { font-size: 14px; max-width: 320px; line-height: 1.45; opacity: .95; min-height: 20px; }
+    #ajuda { display: none; flex-direction: column; gap: 10px; width: 100%; max-width: 300px; }
+    #ajuda button { border: 0; border-radius: 14px; padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .prim { background: #fff; color: #C7321A; }
+    .sec { background: rgba(255,255,255,.18); color: #fff; }
+    @keyframes surge { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+    @keyframes sobe { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes corre { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
   <div id="espera">
-    <img src="icon-192.png" alt="">
+    <div class="logo"><img src="icon-512.png" alt=""></div>
     <h1>Apoiar Serviços</h1>
-    <div class="roda" id="roda"></div>
-    <p id="msg">Abrindo o sistema…</p>
+    <p class="sub">Controle de EPIs e Telefonia</p>
+    <div class="barra-progresso" id="progresso"><i></i></div>
+    <div id="msg"></div>
     <div id="ajuda">
       <button class="prim" id="entrar">Entrar com a conta Google</button>
       <button class="sec" id="denovo">Tentar de novo</button>
@@ -44,8 +56,9 @@
   <iframe id="sistema" title="Sistema Apoiar" allow="clipboard-write"></iframe>
 
   <script>
-    // Link do sistema (Apps Script > Implantar > Gerenciar implantações > App da Web).
+    // Versão leve do sistema, feita para o celular (Apps Script > arquivo "app").
     var SISTEMA = 'https://script.google.com/macros/s/AKfycbwuLDu5d35n4ES4L_nzGhVJy8sV1D7947HXf8W5RuwayfDGGVNIaNmeXztYG6_KozNT/exec';
+    var APP = SISTEMA + '?app=1';
 
     var frame = document.getElementById('sistema');
     var espera = document.getElementById('espera');
@@ -53,36 +66,37 @@
 
     function abrir() {
       pronto = false;
-      espera.classList.remove('escondido');
-      document.getElementById('roda').style.display = 'block';
+      espera.style.display = 'flex';
+      espera.classList.remove('saindo');
+      document.getElementById('progresso').style.display = 'block';
       document.getElementById('ajuda').style.display = 'none';
-      document.getElementById('msg').textContent = navigator.onLine === false ? 'Sem internet. Conecte e tente de novo.' : 'Abrindo o sistema…';
-      frame.src = SISTEMA;
+      document.getElementById('msg').textContent = navigator.onLine === false ? 'Sem internet. Abrindo os últimos dados salvos…' : '';
+      frame.src = APP;
       clearTimeout(timer);
-      // Se o sistema não avisar que abriu em 20 segundos, mostra as opções de ajuda.
       timer = setTimeout(function () {
         if (pronto) return;
-        document.getElementById('roda').style.display = 'none';
+        document.getElementById('progresso').style.display = 'none';
         document.getElementById('msg').textContent = 'O sistema não abriu. Se for a primeira vez neste aparelho, entre com a conta Google e depois toque em "Tentar de novo".';
         document.getElementById('ajuda').style.display = 'flex';
-      }, 20000);
+      }, 25000);
     }
 
-    // O sistema avisa quando terminou de carregar.
     window.addEventListener('message', function (ev) {
-      if (ev.data && ev.data.apoiar === 'pronto') {
+      var d = ev.data || {};
+      if (d.apoiar === 'pronto') {
         pronto = true; clearTimeout(timer);
-        espera.classList.add('escondido');
+        espera.classList.add('saindo');
+        setTimeout(function () { espera.style.display = 'none'; }, 480);
+      } else if (d.apoiar === 'vibrar') {
+        try { if (navigator.vibrate) navigator.vibrate(d.p || 10); } catch (_) {}
       }
     });
 
-    document.getElementById('entrar').onclick = function () { window.open(SISTEMA, '_blank'); };
+    document.getElementById('entrar').onclick = function () { window.open(APP, '_blank'); };
     document.getElementById('denovo').onclick = abrir;
     window.addEventListener('online', function () { if (!pronto) abrir(); });
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
     abrir();
   </script>
 </body>
