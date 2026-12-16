@@ -1,7 +1,7 @@
 // Guarda só a "casca" do app (tela de abertura e ícones) para abrir rápido.
 // O sistema em si sempre vem da internet, direto da planilha.
-var CACHE = 'apoiar-casca-v3';
-var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+var CACHE = 'apoiar-casca-v4';
+var ARQUIVOS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'logo-abertura.png'];
 
 self.addEventListener('install', function (ev) {
   ev.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARQUIVOS); }).then(function () { return self.skipWaiting(); }));
