@@ -5,7 +5,7 @@
   <title>Apoiar Serviços</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#EF4E2F">
-  <meta name="description" content="Controle de EPIs, estoque, celulares e chips da Apoiar Serviços">
+  <meta name="description" content="Estoque, EPIs, colaboradores, assinaturas, compras e telefonia da Apoiar Serviços">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -45,7 +45,7 @@
   <div id="espera">
     <div class="logo"><img src="logo-abertura.png" alt=""></div>
     <h1>Apoiar Serviços</h1>
-    <p class="sub">Controle de EPIs e Telefonia</p>
+    <p class="sub">Estoque, EPIs e colaboradores</p>
     <div class="barra-progresso" id="progresso"><i></i></div>
     <div id="msg"></div>
     <div id="ajuda">
@@ -63,6 +63,8 @@
     var frame = document.getElementById('sistema');
     var espera = document.getElementById('espera');
     var pronto = false, timer = null;
+    // Atalhos do ícone (segurar o ícone no celular): abrem direto em uma tela
+    var destino = (location.search.match(/[?&]ir=(lanc|ap-colab|ap-cot|compras)(?:&|$)/) || [])[1] || '';
 
     function abrir() {
       pronto = false;
@@ -87,6 +89,8 @@
         pronto = true; clearTimeout(timer);
         espera.classList.add('saindo');
         setTimeout(function () { espera.style.display = 'none'; }, 480);
+      } else if (d.apoiar === 'app') {
+        if (destino && ev.source) { ev.source.postMessage({ apoiar: 'ir', s: destino }, '*'); destino = ''; }
       } else if (d.apoiar === 'vibrar') {
         try { if (navigator.vibrate) navigator.vibrate(d.p || 10); } catch (_) {}
       }
