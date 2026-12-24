@@ -65,6 +65,15 @@
     var pronto = false, timer = null;
     // Atalhos do ícone (segurar o ícone no celular): abrem direto em uma tela
     var destino = (location.search.match(/[?&]ir=(lanc|ap-colab|ap-cot|compras)(?:&|$)/) || [])[1] || '';
+    // Etiqueta da prateleira lida pela câmera: o endereço termina em #item=NOME-DO-ITEM
+    function itemDaEtiqueta() { return (location.hash.match(/^#item=([A-Za-z0-9-]{1,80})$/) || [])[1] || ''; }
+    var item = itemDaEtiqueta(), sistema = null;
+    function mandar() {
+      if (!sistema || !(destino || item)) return;
+      sistema.postMessage({ apoiar: 'ir', s: destino, item: item }, '*'); destino = item = '';
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    }
+    window.addEventListener('hashchange', function () { item = itemDaEtiqueta(); mandar(); });
 
     function abrir() {
       pronto = false;
@@ -90,7 +99,7 @@
         espera.classList.add('saindo');
         setTimeout(function () { espera.style.display = 'none'; }, 480);
       } else if (d.apoiar === 'app') {
-        if (destino && ev.source) { ev.source.postMessage({ apoiar: 'ir', s: destino }, '*'); destino = ''; }
+        sistema = ev.source; mandar();
       } else if (d.apoiar === 'vibrar') {
         try { if (navigator.vibrate) navigator.vibrate(d.p || 10); } catch (_) {}
       }
