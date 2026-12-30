@@ -53,7 +53,8 @@
       <button class="sec" id="denovo">Tentar de novo</button>
     </div>
   </div>
-  <iframe id="sistema" title="Sistema Apoiar" allow="clipboard-write"></iframe>
+  <iframe id="sistema" title="Sistema Apoiar" allow="clipboard-write; camera"></iframe>
+  <script src="leitor.js"></script>
 
   <script>
     // Versão leve do sistema, feita para o celular (Apps Script > arquivo "app").
@@ -64,13 +65,19 @@
     var espera = document.getElementById('espera');
     var pronto = false, timer = null;
     // Atalhos do ícone (segurar o ícone no celular): abrem direto em uma tela
-    var destino = (location.search.match(/[?&]ir=(lanc|ap-colab|ap-cot|compras)(?:&|$)/) || [])[1] || '';
-    // Etiqueta da prateleira lida pela câmera: o endereço termina em #item=NOME-DO-ITEM
-    function itemDaEtiqueta() { return (location.hash.match(/^#item=([A-Za-z0-9-]{1,80})$/) || [])[1] || ''; }
+    var destino = (location.search.match(/[?&]ir=(ap-entregar|ap-devolver|ap-contar|ap-pend|lanc|ap-colab|ap-cot|compras)(?:&|$)/) || [])[1] || '';
+    // Etiqueta lida pela câmera: o endereço termina em #item=NOME-DO-ITEM, #cel=… (celular da empresa) ou #caixa=ANO-EMPRESA (arquivo)
+    function itemDaEtiqueta() { return (location.hash.match(/^#(?:item|cel|caixa)=[A-Za-z0-9-]{1,90}$/) || [])[0] || ''; }
     var item = itemDaEtiqueta(), sistema = null;
+    // Arquivo que chegou pelo Compartilhar: sai da espera e vai para o sistema, que pergunta ou abre a página certa.
+    var recebidos = null;
+    if (/[?&]recebido=1/.test(location.search) && window.caches) caches.open('apoiar-recebido').then(function (c) {
+      return c.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { return r.blob().then(function (b) { return { b: b, n: decodeURIComponent(r.headers.get('X-Nome') || 'arquivo') }; }); }); })); });
+    }).then(function (l) { recebidos = l.length ? l : null; caches.delete('apoiar-recebido'); history.replaceState(null, '', location.pathname); mandarArquivo(); }).catch(function () {});
+    function mandarArquivo() { if (sistema && recebidos) { sistema.postMessage({ apoiar: 'arquivo', arqs: recebidos }, '*'); recebidos = null; } }
     function mandar() {
       if (!sistema || !(destino || item)) return;
-      sistema.postMessage({ apoiar: 'ir', s: destino, item: item }, '*'); destino = item = '';
+      sistema.postMessage({ apoiar: 'ir', s: destino, cod: item, item: item.indexOf('#item=') ? '' : item.slice(6) }, '*'); destino = item = '';
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     }
     window.addEventListener('hashchange', function () { item = itemDaEtiqueta(); mandar(); });
@@ -99,7 +106,15 @@
         espera.classList.add('saindo');
         setTimeout(function () { espera.style.display = 'none'; }, 480);
       } else if (d.apoiar === 'app') {
-        sistema = ev.source; mandar();
+        sistema = ev.source; sistema.postMessage({ apoiar: 'casca', v: 8 }, '*'); mandar(); mandarArquivo();
+      } else if (d.apoiar === 'ler' && ev.source === sistema && window.ApoiarLeitor) { // o sistema pede a câmera; quem tem a permissão é o app
+        var id = d.id, diz = function (m) { m.id = id; try { sistema.postMessage(m, '*'); } catch (_) {} };
+        ApoiarLeitor.abrir({ titulo: String(d.titulo || ''), dica: String(d.dica || ''), botao: String(d.botao || ''), aoLer: function (t) { diz({ apoiar: 'lido', txt: t }); }, aoFechar: function (q) { if (q !== 'lido') diz({ apoiar: 'leitor', estado: 'fechou' }); } })
+          .then(function () { diz({ apoiar: 'leitor', estado: 'aberto' }); }, function () { diz({ apoiar: 'leitor', estado: 'falhou' }); });
+      } else if (d.apoiar === 'leu' && ev.source === sistema && window.ApoiarLeitor) {
+        ApoiarLeitor.diz({ msg: String(d.msg || ''), ok: d.ok !== false, fim: !!d.fim });
+      } else if (d.apoiar === 'recarregar') {
+        abrir(); // há uma versão nova: só o sistema recarrega, o app continua aberto
       } else if (d.apoiar === 'vibrar') {
         try { if (navigator.vibrate) navigator.vibrate(d.p || 10); } catch (_) {}
       }

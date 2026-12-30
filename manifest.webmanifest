@@ -15,10 +15,16 @@
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
+  "share_target": {
+    "action": "./receber",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "arquivo", "accept": ["application/pdf", "image/*", "text/xml", "application/xml", ".xml", "text/csv", ".csv"] }] }
+  },
   "shortcuts": [
-    { "name": "Lançar entrada ou saída", "short_name": "Lançar", "url": "./?ir=lanc", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Colaboradores e fichas", "short_name": "Colaboradores", "url": "./?ir=ap-colab", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Cotação no Mercado Livre", "short_name": "Cotação", "url": "./?ir=ap-cot", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Pedido de compra", "short_name": "Compras", "url": "./?ir=compras", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+    { "name": "Entregar para uma pessoa", "short_name": "Entregar", "url": "./?ir=ap-entregar", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Devolver peças", "short_name": "Devolver", "url": "./?ir=ap-devolver", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Contar estoque", "short_name": "Contar", "url": "./?ir=ap-contar", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Pendências para resolver", "short_name": "Pendências", "url": "./?ir=ap-pend", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }
