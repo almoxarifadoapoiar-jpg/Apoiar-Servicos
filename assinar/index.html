@@ -73,7 +73,7 @@
     <p class="leve" style="margin:8px 0 0;text-align:center">Não deu certo? Assine no almoxarifado.</p>
   </div>
   <div id="assinar" hidden>
-    <div class="cx doc"><p class="passo" id="passo3" hidden>Passo 3 de 3</p><div id="doc"></div></div>
+    <div class="cx doc"><p class="passo" id="passo3" hidden>Passo 3 de 3</p><button type="button" id="som" hidden style="margin-bottom:10px">Ouvir o documento</button><div id="doc"></div></div>
     <div class="cx"><h1>Sua assinatura</h1>
       <div class="mini" id="vale" hidden><img id="vale-foto" alt="Sua foto"><p class="leve" style="margin:0">Esta assinatura vale para os dois documentos: o termo de adesão, com a sua foto, e o documento acima.</p></div>
       <div class="quadro" style="margin-top:10px"><canvas id="cv"></canvas><span class="guia" id="guia">Assine aqui com o dedo</span></div>
@@ -342,7 +342,14 @@
   }
 
   // ---------- assinatura ----------
-  function irAssinar() { var p = !!AB.adesao; $('passo3').hidden = $('vale').hidden = !p; if (p) $('vale-foto').src = 'data:image/jpeg;base64,' + P1.foto; so('assinar'); medir(); }
+  // Ler em voz alta: só aparece quando o administrador ligou (o documento vem com a marca "o").
+  function calar() { try { speechSynthesis.cancel(); } catch (_) {} $('som').textContent = 'Ouvir o documento'; }
+  $('som').onclick = function () {
+    if (speechSynthesis.speaking) { calar(); return; }
+    var l = ($('doc').innerText || '').replace(/\s*\n+\s*/g, '. ').replace(/([.:;!?])\s*\.+/g, '$1').match(/[^.;:!?]{1,180}(?:[.;:!?]+|\s|$)/g) || [];
+    l.forEach(function (t, i) { var u = new SpeechSynthesisUtterance(t.trim()); u.lang = 'pt-BR'; u.rate = 0.95; if (i === l.length - 1) u.onend = calar; speechSynthesis.speak(u); }); this.textContent = 'Parar de ler';
+  };
+  function irAssinar() { $('som').hidden = !(AB.doc && AB.doc.o && window.speechSynthesis); var p = !!AB.adesao; $('passo3').hidden = $('vale').hidden = !p; if (p) $('vale-foto').src = 'data:image/jpeg;base64,' + P1.foto; so('assinar'); medir(); }
   // Quadro: os pontos ficam numa folha de 600 de largura, igual ao sistema.
   var cv = $('cv'), ctx = cv.getContext('2d'), esc = 1, ativo = null;
   function medir() { var r = cv.getBoundingClientRect(), k = window.devicePixelRatio || 1; w = Math.round(r.width * k), h = Math.round(r.height * k); if (!r.width || (cv.width === w && cv.height === h)) return; cv.width = w; cv.height = h; esc = 600 / r.width; pintar(); }
